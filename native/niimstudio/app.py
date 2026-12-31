@@ -517,11 +517,12 @@ class StudioApplication(Adw.Application):
         if automatic:
 
             def resolve():
-                try:
-                    bluez = self.ensure_bluez()
-                    objects = bluez.objects()
-                except GLib.Error:
-                    objects = {}
+                info = self.history.info()
+                device = info["device"]
+                if info["enabled"] and device and device["kind"] == "bluetooth":
+                    objects = self.ensure_bluez().remembered_objects(device["id"])
+                    return self.history.resolve_last([], objects)
+                objects = {}
                 return self.history.resolve_last(discover_serial(), objects)
 
             def unavailable(error):

@@ -225,6 +225,35 @@ class BluetoothTests(unittest.TestCase):
         self.assertFalse(classic_only({"UUIDs": [SERIAL_PORT_UUID, SERVICE_UUID]}))
         self.assertTrue(classic_only({"UUIDs": [SERIAL_PORT_UUID]}))
 
+    def test_discovery_groups_serial_duplicates_and_ignores_signal_jitter(self):
+        bluez = BlueZ.__new__(BlueZ)
+        printer = {"Name": "B1 Pro-1234567890"}
+        objects = {
+            "/unknown": {DEVICE: {**printer, "Address": "A", "RSSI": -20}},
+            "/ble": {DEVICE: {**printer, "Address": "B", "UUIDs": [SERVICE_UUID], "RSSI": -60}},
+            "/one": {DEVICE: {"Name": "B1", "Address": "C"}},
+            "/two": {DEVICE: {"Name": "B1", "Address": "D"}},
+        }
+        bluez.objects = MagicMock(return_value=objects)
+        devices = bluez.discover()
+        self.assertEqual({d["id"] for d in devices}, {"/ble", "/one", "/two"})
+        objects["/ble"][DEVICE]["RSSI"] = -10
+        self.assertEqual(bluez.discover(), devices)
+        self.assertEqual(len(bluez.discover(show_all=True)), 4)
+
+    @patch("niimstudio.bluetooth.time.sleep")
+    def test_reconnect_rediscovers_only_saved_path_and_releases_scan(self, _sleep):
+        bluez = BlueZ.__new__(BlueZ)
+        other = {"/other": {DEVICE: {"Name": "B1"}}}
+        found = {**other, "/saved": {DEVICE: {"Name": "B1"}}}
+        bluez.objects = MagicMock(side_effect=[{}, other, found, found])
+        bluez.start_scan = MagicMock(return_value=["/adapter"])
+        bluez.stop_scan = MagicMock()
+        self.assertEqual(bluez.remembered_objects("/saved"), found)
+        self.assertEqual(bluez.remembered_objects("/saved"), found)
+        bluez.start_scan.assert_called_once_with(le_only=True)
+        bluez.stop_scan.assert_called_once_with(["/adapter"])
+
     def test_discovery_hides_classic_unless_show_all_but_keeps_unknown_ble(self):
         from types import SimpleNamespace
 

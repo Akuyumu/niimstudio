@@ -42,6 +42,11 @@ different printer can be selected. It never replays an interrupted print. A
 deliberate disconnect pauses retries for that session. Disable **Reconnect
 automatically** in Devices to persistently opt out.
 
+If BlueZ has forgotten an unpaired printer, each retry scans for up to five
+seconds for the saved Bluetooth path. A matching name alone cannot trigger a
+connection. The default list groups duplicate addresses and serial-suffixed
+printer names. **Show all Bluetooth devices** exposes the individual entries.
+
 Opening **Devices** while already connected no longer disconnects first. The current
 printer stays connected while the chooser is open. Closing the chooser keeps it;
 selecting a device explicitly switches to that device (the old link is closed only

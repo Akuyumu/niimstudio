@@ -1,5 +1,6 @@
 """BlueZ transport: no browser Bluetooth flags or root daemon required."""
 
+import re
 import threading
 import time
 
@@ -74,12 +75,46 @@ class BlueZ:
                         "paired": props.get("Paired", False),
                         "classic_only": classic_only(props),
                         "ble_confirmed": SERVICE_UUID in props.get("UUIDs", []),
-                        "rssi": props.get("RSSI", -999),
                     }
                 )
-        return sorted(devices, key=lambda d: (not d["paired"], -d["rssi"], d["name"]))
+        # Signal fluctuations shouldn't rebuild the chooser or move its buttons.
+        devices.sort(key=lambda d: (not d["paired"], d["name"], d["id"]))
+        if show_all:
+            return devices
 
-    def start_scan(self):
+        def priority(device):
+            props = objects[device["id"]][DEVICE]
+            return (props.get("Connected", False), device["ble_confirmed"], "RSSI" in props, device["paired"])
+
+        unique = {}
+        for device in devices:
+            # Only group different addresses for serial-suffixed names, never a bare model.
+            name = device["name"].strip().casefold()
+            key = device["address"].upper() or device["id"]
+            if re.search(r"-[a-z0-9]{8,}$", name):
+                key = name
+            if key not in unique or priority(device) > priority(unique[key]):
+                unique[key] = device
+        return list(unique.values())
+
+    def remembered_objects(self, device):
+        objects = self.objects()
+        if DEVICE in objects.get(device, {}):
+            return objects
+        # BlueZ drops unpaired devices between sessions. Only accept the saved path.
+        owned = self.start_scan(le_only=True)
+        try:
+            deadline = time.monotonic() + 5
+            while time.monotonic() < deadline:
+                time.sleep(0.25)
+                objects = self.objects()
+                if DEVICE in objects.get(device, {}):
+                    break
+            return objects
+        finally:
+            self.stop_scan(owned)
+
+    def start_scan(self, le_only=False):
         owned = []
         errors = []
         for path, interfaces in self.objects().items():
@@ -87,7 +122,7 @@ class BlueZ:
             if props is None or not props.get("Powered"):
                 continue
             try:
-                self.acquire_scan(path)
+                self.acquire_scan(path, le_only=le_only)
                 owned.append(path)
             except GLib.Error as error:
                 errors.append(str(error))
@@ -147,7 +182,8 @@ class BlueZ:
             self.acquire_scan(adapter, le_only=True)
             # GIO dispatches on the app's main context; the connection worker is
             # allowed to wait without blocking GTK or its pairing agent.
-            fresh.wait(5)
+            if "RSSI" not in properties and not properties.get("Connected"):
+                fresh.wait(5)
             return [adapter]
         finally:
             self.bus.signal_unsubscribe(subscription)
