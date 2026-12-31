@@ -73,7 +73,8 @@ class DeviceFeedbackTests(unittest.TestCase):
 
     def test_forget_printer_updates_row_and_notifies_frontend(self):
         chooser = self.chooser()
-        chooser.remembered = Mock()
+        chooser.reconnect_row = Mock()
+        chooser.forget = Mock()
         chooser.history = Mock(recent=[{"kind": "serial", "id": "/usb", "name": "B1 Pro"}])
         chooser.history.forget_remembered.side_effect = lambda: chooser.history.recent.clear() or True
         chooser.history_changed = Mock()
@@ -81,7 +82,8 @@ class DeviceFeedbackTests(unittest.TestCase):
         DeviceChooser.forget_remembered(chooser)
         chooser.history.forget_remembered.assert_called_once()
         chooser.history_changed.assert_called_once()
-        chooser.remembered.set_visible.assert_called_with(False)
+        chooser.forget.set_visible.assert_called_with(False)
+        self.assertNotIn("B1 Pro", chooser.reconnect_row.set_subtitle.call_args.args[0])
         self.assertIn("No printer will auto-connect", chooser.status.set_description.call_args.args[0])
 
     def test_classic_tip_explains_pairing_will_not_enable_ble(self):

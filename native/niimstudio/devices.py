@@ -73,21 +73,16 @@ class DeviceChooser(Adw.Window):
         self.message.add(self.show_all)
         if history is not None:
             reconnect = Gtk.Switch(active=history.auto_reconnect, valign=Gtk.Align.CENTER)
-            row = Adw.ActionRow(
-                title="Reconnect automatically", subtitle="Try the last linked printer when it becomes available"
-            )
-            row.add_suffix(reconnect)
-            row.set_activatable_widget(reconnect)
-            self.message.add(row)
-            self.remembered = Adw.ActionRow()
-            self.remembered.set_activatable_widget(None)
-            forget = Gtk.Button(label="Forget", valign=Gtk.Align.CENTER)
-            forget.set_tooltip_text(
+            self.reconnect_row = Adw.ActionRow(title="Reconnect automatically", use_markup=False)
+            self.forget = Gtk.Button(label="Forget", valign=Gtk.Align.CENTER)
+            self.forget.set_tooltip_text(
                 "Remove this printer name, including its USB and Bluetooth entries, from automatic reconnect"
             )
-            forget.connect("clicked", lambda _button: self.forget_remembered())
-            self.remembered.add_suffix(forget)
-            self.message.add(self.remembered)
+            self.forget.connect("clicked", lambda _button: self.forget_remembered())
+            self.reconnect_row.add_suffix(self.forget)
+            self.reconnect_row.add_suffix(reconnect)
+            self.reconnect_row.set_activatable_widget(reconnect)
+            self.message.add(self.reconnect_row)
             self.update_remembered()
 
             self.reconnect_handler = reconnect.connect("notify::active", self.reconnect_changed)
@@ -135,14 +130,13 @@ class DeviceChooser(Adw.Window):
             self.policy_changed(self.history.auto_reconnect)
 
     def update_remembered(self):
-        if not getattr(self, "remembered", None):
-            return
-        record = self.history.recent[0] if self.history and self.history.recent else None
-        self.remembered.set_visible(record is not None)
+        record = self.history.recent[0] if self.history.recent else None
+        self.forget.set_visible(record is not None)
         if record:
             kind = "USB" if record["kind"] == "serial" else "Bluetooth LE"
-            self.remembered.set_title(f"Auto-connect: {record['name']}")
-            self.remembered.set_subtitle(f"{kind} · Forget removes this printer name plus USB/BLE variants")
+            self.reconnect_row.set_subtitle(f"Saved printer: {record['name']} ({kind})")
+        else:
+            self.reconnect_row.set_subtitle("Connect a printer to save it for next time.")
 
     def forget_remembered(self):
         if not self.history or not self.history.recent:
