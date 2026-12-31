@@ -1,3 +1,12 @@
+# NiimStudio 0.3.2
+
+- Rediscover the saved Bluetooth LE printer on startup when Linux has cleared its
+  cache. Skip the extra wait when the printer is already advertising.
+- Group duplicate Bluetooth entries and keep the Connect button steady when signal
+  strength changes. The reconnect setting now shows the saved printer inline.
+- Find the app version next to Diagnostics in the bottom-right corner.
+- Refresh dependencies and omit Fabric's unused Node-only DOM dependency.
+
 # NiimStudio 0.3.1
 
 Stable patch release. Includes the full model media-width audit and the B21S fix

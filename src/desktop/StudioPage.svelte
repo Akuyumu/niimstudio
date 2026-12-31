@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { version } from "../../package.json";
   import { onMount } from "svelte";
   import LabelDesigner from "$/components/LabelDesigner.svelte";
   import PrinterConnector from "$/components/PrinterConnector.svelte";
@@ -100,7 +101,10 @@
   {/if}
   <footer class="studio-footer">
     <span><strong>NiimStudio</strong> <span class="studio-footer-separator">·</span> Local label workspace</span>
-    <button class="btn btn-link btn-sm" onclick={() => (diagnostics = true)}>Diagnostics</button>
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-link btn-sm" onclick={() => (diagnostics = true)}>Diagnostics</button>
+      <span>v{version}</span>
+    </div>
   </footer>
 </main>
 

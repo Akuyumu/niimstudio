@@ -1,4 +1,4 @@
-# Installing NiimStudio v0.3.1
+# Installing NiimStudio v0.3.2
 
 ## One command
 
@@ -57,9 +57,9 @@ sandboxed app.
 This executes project code you choose to trust. For an inspect-before-running flow:
 
 ```bash
-curl -fsSLo niimstudio-install.sh https://raw.githubusercontent.com/Akuyumu/niimstudio/v0.3.1/install.sh
+curl -fsSLo niimstudio-install.sh https://raw.githubusercontent.com/Akuyumu/niimstudio/v0.3.2/install.sh
 less niimstudio-install.sh
-bash niimstudio-install.sh --version v0.3.1
+bash niimstudio-install.sh --version v0.3.2
 ```
 
 ```bash
@@ -139,7 +139,7 @@ For a stable **source checkout**, clone a release tag in a separate directory,
 then follow the source build steps in README:
 
 ```bash
-git clone --branch v0.3.1 --depth 1 https://github.com/Akuyumu/niimstudio.git niimstudio-stable
+git clone --branch v0.3.2 --depth 1 https://github.com/Akuyumu/niimstudio.git niimstudio-stable
 ```
 
 Do not switch or rebuild that directory while using it as your stable app. Keep
@@ -213,7 +213,7 @@ Both uninstall methods keep user data by default. Back up important labels first
 
 ## Packaging references
 
-v0.3.1 ships the native `tar.gz`, x86-64/ARM64 `.flatpak` bundles, `install.sh`,
+v0.3.2 ships the native `tar.gz`, x86-64/ARM64 `.flatpak` bundles, `install.sh`,
 and `SHA256SUMS`. Neither format includes private labels or proprietary NIIMBOT
 assets; source/dependency licenses are retained. This is not an AppImage, `.deb`,
 `.rpm`, or AUR release. The small installer + release download approach was

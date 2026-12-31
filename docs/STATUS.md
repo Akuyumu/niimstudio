@@ -1,10 +1,10 @@
-# Status — 2026-10-23
+# Status — 2027-01-01
 
 ## Stable/development separation
 
-- `main` is the accepted stable source line. v0.3.1 is the current stable patch
-  release, adding the all-model physical media-width audit; the previous stable
-  v0.3.0 remains available as an immutable release.
+- `main` is the accepted stable source line. v0.3.2 improves Bluetooth
+  reconnect and shows the app version in the footer. A B1 Pro user confirmed
+  fast startup reconnect and recovery after a failed connection attempt.
 - Both branches run checks. A release-policy gate requires a stable numeric tag,
   matching web/native versions and a commit already on `main` before packaging.
   The updater explicitly rejects drafts/prereleases as well as non-stable tags.
